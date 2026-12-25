@@ -109,3 +109,40 @@ class User {
 2. **Prototype Linked**: Its internal `[[Prototype]]` is set to the constructor's `.prototype`.
 3. **Context Bound**: The constructor executes with `this` pointing to that new object.
 4. **Object Returned**: Returns the newly constructed instance unless an alternate non-primitive is explicitly returned.
+
+---
+
+## 7. Getters & Setters
+
+**Getters (`get`)** and **Setters (`set`)** let you intercept and control how an object's properties are read and modified. They are accessed like normal properties (e.g., `user.email`), not called as methods.
+
+> [!IMPORTANT]
+> **Avoid the Infinite Recursion Trap**: If a getter reads `this.email` or a setter writes `this.email = value` directly, it calls itself endlessly and throws `RangeError: Maximum call stack size exceeded`. Always store the underlying value in a separate backing property (conventionally prefixed with `_`, like `_email`).
+
+### Three Ways to Define Getters & Setters:
+
+| Approach | Where Used | Syntax |
+| :--- | :--- | :--- |
+| **ES6 Class (`get` / `set`)** | Modern classes (`getter_setter.js`) | `get email() { ... }` / `set email(val) { ... }` |
+| **`Object.defineProperty()`** | Constructor functions / pre-ES6 (`properties_get_set.js`) | `Object.defineProperty(this, "email", { get() {}, set(val) {} })` |
+| **Object Literal + `Object.create()`** | Prototype/factory objects (`object_get_set.js`) | `{ _email: "", get email() {}, set email(val) {} }` |
+
+```javascript
+// Modern ES6 Class example
+class User {
+    constructor(email, password) {
+        this.email = email;       // Triggers the email setter
+        this.password = password; // Triggers the password setter
+    }
+    get email() {
+        return this._email.toUpperCase();
+    }
+    set email(value) {
+        this._email = value;
+    }
+}
+
+const user = new User("sp123@gmail.com", "abc");
+console.log(user.email); // "SP123@GMAIL.COM"
+```
+

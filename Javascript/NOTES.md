@@ -1147,3 +1147,33 @@ const user1 = new User("sans", 10);
 2. **Links** its `[[Prototype]]` to the constructor's `.prototype`.
 3. **Binds** `this` to the new object during constructor execution.
 4. **Returns** the new object (unless a non-primitive is explicitly returned).
+
+### Getters & Setters (`get` & `set`):
+Getters and setters let you control how properties are read and updated, while still accessing them like regular properties (`user.email`, not `user.email()`).
+
+> [!IMPORTANT]
+> Always use a separate backing property (conventionally `_email`, `_password`) inside `get`/`set` to avoid infinite recursion (`RangeError: Maximum call stack size exceeded`).
+
+| Pattern | Example File | How It Works |
+| :--- | :--- | :--- |
+| **ES6 Class** | `getter_setter.js` | Define `get prop()` and `set prop(value)` inside `class`. |
+| **Property Descriptor** | `properties_get_set.js` | Pre-ES6 pattern using `Object.defineProperty(this, "prop", { get, set })` inside a constructor function. |
+| **Object Literal** | `object_get_set.js` | Define `get`/`set` on an object literal and create instances via `Object.create(User)`. |
+
+```javascript
+class User {
+    constructor(email, password) {
+        this.email = email;       // Calls setter
+        this.password = password; // Calls setter
+    }
+    get email() {
+        return this._email.toUpperCase();
+    }
+    set email(value) {
+        this._email = value;
+    }
+}
+
+const sans = new User("sp123@gmail.com", "abc");
+console.log(sans.email); // "SP123@GMAIL.COM"
+```

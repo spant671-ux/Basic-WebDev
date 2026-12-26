@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Closure</title>
+</head>
+<body style="background-color: #313131; color: #fff;">
+    <button id="orange">Orange</button>
+    <button id="green">Green</button>
+
+    <script>
+        // ==================== Lexical Scoping & Closures in JavaScript ====================
+
+        /*
+        What is Lexical Scoping?
+        - Inner functions have access to variables declared in their outer (parent) functions.
+        - Outer functions CANNOT access variables declared inside inner functions.
+        - Sibling inner functions do NOT share variables with each other.
+
+        What is a Closure?
+        - A closure is created when an inner function is returned or passed out of an outer function.
+        - It remembers (closes over) its entire lexical scope — not just the function itself —
+          even AFTER the outer function has finished executing and been popped off the Call Stack.
+        */
+
+
+        // 1. Lexical Scoping Example
+        function init(){
+            let name = "Mozilla"; // Local variable created by init()
+
+            function displayName(){
+                // displayName() is the inner function that forms a closure.
+                // It accesses `name` from its parent's (init) lexical scope.
+                console.log(name);
+            }
+
+            displayName();
+        }
+        init(); // Expected Output: Mozilla
+
+
+        // 2. Closure Example (Returning an Inner Function)
+        function makeFunc(){
+            const name = "Mozilla";
+
+            function displayName(){
+                console.log(name);
+            }
+
+            // Returning the reference to `displayName` bundles the function
+            // together with its surrounding lexical environment (including `name`).
+            return displayName;
+        }
+
+        const myFunc = makeFunc();
+        // Even though makeFunc() has finished running, `myFunc` still remembers `name`!
+        myFunc(); // Expected Output: Mozilla
+
+
+        // 3. Real-World Closure Example: Reusable DOM Click Handler
+        // Instead of writing a separate event listener function for every button,
+        // clickHandler() returns a closure that remembers the `color` argument.
+        function clickHandler(color){
+            return function(){
+                document.body.style.backgroundColor = `${color}`;
+            };
+        }
+
+        document.getElementById("orange").onclick = clickHandler("orange");
+        document.getElementById("green").onclick = clickHandler("green");
+    </script>
+</body>
+</html>
